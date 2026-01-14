@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เว็บนับวันครบรอบ | Liquid Glass</title>
+  <style>
+    :root{
+      --bg1:#a0e9ff;
+      --bg2:#cdf8b9;
+      --bg3:#ffd6a5;
+      --glass:rgba(255,255,255,.18);
+      --border:rgba(255,255,255,.35);
+      --text:#0f172a;
+      --text-dim:#334155;
+      --accent:#22c55e;
+      --danger:#ef4444;
+      --radius:22px;
+      --shadow:0 20px 60px rgba(0,0,0,.15);
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:ui-sans-serif,system-ui,"SF Pro Text","Prompt";
+      background:
+        radial-gradient(1000px 500px at 20% 30%,var(--bg1),transparent 60%),
+        radial-gradient(800px 800px at 80% 60%,var(--bg2),transparent 55%),
+        radial-gradient(600px 600px at 50% 90%,var(--bg3),transparent 50%),
+        #eaf6ff;
+      overflow-x:hidden;
+      color:var(--text);
+    }
+
+    .blob{
+      position:fixed;
+      filter:blur(40px);
+      opacity:1;
+      mix-blend-mode:screen;
+      border-radius:50%;
+      animation:float 16s ease-in-out infinite;
+      z-index:0;
+    }
+    .blob.one{background:#8aeff6;width:420px;height:420px;left:-80px;top:120px}
+    .blob.two{background:#a6f7c5;width:520px;height:520px;right:-120px;top:60px}
+    .blob.three{background:#ffd39c;width:380px;height:380px;left:30%;bottom:-100px}
+
+    @keyframes float{
+      0%,100%{transform:translate(0,0)}
+      50%{transform:translate(40px,-30px)}
+    }
+
+    .wrap{
+      position:relative;
+      z-index:1;
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding:40px 16px;
+    }
+
+    .container{
+      width:min(1100px,92vw);
+      display:grid;
+      grid-template-columns:1.1fr;
+    }
+
+    .card{
+      background:var(--glass);
+      border-radius:var(--radius);
+      backdrop-filter:blur(16px) saturate(140%);
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:18px 22px;
+      background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.08));
+      border-bottom:1px solid var(--border);
+    }
+    .title{font-size:22px;font-weight:700}
+    .sub{font-size:13px;color:var(--text-dim)}
+
+    .content{padding:20px;display:grid;gap:16px}
+
+    .form-row{
+      display:grid;
+      grid-template-columns:1.1fr 1fr auto;
+      gap:12px;
+    }
+    @media(max-width:700px){
+      .form-row{grid-template-columns:1fr}
+    }
+
+    .input{display:grid;gap:6px}
+    label{font-size:13px;color:var(--text-dim)}
+    input,select{
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.45);
+      background:rgba(255,255,255,.55);
+    }
+
+    .btn{
+      padding:10px 16px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.55);
+      background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.35));
+      font-weight:600;
+      cursor:pointer;
+    }
+    .btn.primary{
+      background:linear-gradient(180deg,#c7f9d4,#9ef0b5);
+      color:#064e3b;
+    }
+    .btn.danger{
+      background:linear-gradient(180deg,#ffd1d1,#ffb3b3);
+      color:#7f1d1d;
+    }
+
+    .result-grid{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:12px;
+    }
+    @media(max-width:900px){
+      .result-grid{grid-template-columns:repeat(3,1fr)}
+    }
+    @media(max-width:560px){
+      .result-grid{grid-template-columns:repeat(2,1fr)}
+    }
+
+    .tile{
+      background:rgba(255,255,255,.55);
+      border-radius:16px;
+      padding:14px;
+      text-align:center;
+    }
+    .label{font-size:12px;color:var(--text-dim)}
+    .value{
+      font-size:28px;
+      font-weight:800;
+      margin-top:6px;
+      font-variant-numeric:tabular-nums;
+    }
+
+    .summary{
+      font-size:14px;
+      color:var(--text-dim);
+      background:rgba(255,255,255,.45);
+      border-radius:12px;
+      padding:10px 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+  <div class="blob three"></div>
+
+  <div class="wrap">
+    <div class="container">
+      <div class="card">
+        <div class="header">
+          <div>
+            <div class="title">นับวันครบรอบ</div>
+            <div class="sub">นับละเอียดถึงเสี้ยววินาที • อัปเดตสด</div>
+          </div>
+          <button class="btn primary" id="startTick">เริ่มอัปเดตสด</button>
+        </div>
+
+        <div class="content">
+          <div class="form-row">
+            <div class="input">
+              <label>วันเวลาเริ่มต้น</label>
+              <input type="datetime-local" id="birthInput">
+            </div>
+            <div class="input">
+              <label>โซนเวลา</label>
+              <select id="tzSelect">
+                <option value="local">ใช้เวลาเครื่อง</option>
+                <option value="UTC">UTC</option>
+                <option value="Asia/Bangkok">Asia/Bangkok</option>
+              </select>
+            </div>
+            <div class="input">
+              <label>&nbsp;</label>
+              <button class="btn danger" id="reset">ล้างค่า</button>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="tile"><div class="label">ปี</div><div class="value" id="years">—</div></div>
+            <div class="tile"><div class="label">เดือน</div><div class="value" id="months">—</div></div>
+            <div class="tile"><div class="label">วัน</div><div class="value" id="days">—</div></div>
+            <div class="tile"><div class="label">ชั่วโมง</div><div class="value" id="hours">—</div></div>
+            <div class="tile"><div class="label">นาที</div><div class="value" id="minutes">—</div></div>
+            <div class="tile"><div class="label">วินาที</div><div class="value" id="seconds">—</div></div>
+            <div class="tile"><div class="label">เสี้ยววินาที</div><div class="value" id="milliseconds">—</div></div>
+          </div>
+
+          <div class="summary" id="summary">
+            กรอกวันเวลา แล้วกด “เริ่มอัปเดตสด”
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const birthInput = document.getElementById('birthInput');
+  const tzSelect = document.getElementById('tzSelect');
+  const yearsEl = document.getElementById('years');
+  const monthsEl = document.getElementById('months');
+  const daysEl = document.getElementById('days');
+  const hoursEl = document.getElementById('hours');
+  const minutesEl = document.getElementById('minutes');
+  const secondsEl = document.getElementById('seconds');
+  const millisecondsEl = document.getElementById('milliseconds');
+  const summaryEl = document.getElementById('summary');
+  const startTickBtn = document.getElementById('startTick');
+  const resetBtn = document.getElementById('reset');
+
+  let ticker = null;
+
+  function parseLocalDateTime(value){
+    if(!value) return null;
+    const [d,t] = value.split('T');
+    const [y,m,da] = d.split('-').map(Number);
+    const [h,mi] = t.split(':').map(Number);
+    return new Date(y,m-1,da,h,mi,0,0);
+  }
+
+  function toTimeZone(date,tz){
+    if(tz === 'local') return date;
+    const p = new Intl.DateTimeFormat('en-CA',{
+      timeZone:tz,
+      year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',
+      hour12:false
+    }).formatToParts(date).reduce((a,b)=>(a[b.type]=b.value,a),{});
+    return new Date(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}.${date.getMilliseconds()}`);
+  }
+
+  function diffDetailed(birth,now){
+    let y = now.getFullYear()-birth.getFullYear();
+    let mo = now.getMonth()-birth.getMonth();
+    let d = now.getDate()-birth.getDate();
+    let h = now.getHours()-birth.getHours();
+    let mi = now.getMinutes()-birth.getMinutes();
+    let s = now.getSeconds()-birth.getSeconds();
+    let ms = now.getMilliseconds()-birth.getMilliseconds();
+
+    if(ms<0){ms+=1000;s--}
+    if(s<0){s+=60;mi--}
+    if(mi<0){mi+=60;h--}
+    if(h<0){h+=24;d--}
+    if(d<0){
+      d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();
+      mo--;
+    }
+    if(mo<0){mo+=12;y--}
+    if(y<0) return null;
+
+    return {y,mo,d,h,mi,s,ms};
+  }
+
+  function update(){
+    const b = parseLocalDateTime(birthInput.value);
+    if(!b){summaryEl.textContent='ยังไม่ได้กรอกวันเวลา';return}
+    const tz = tzSelect.value;
+    const now = toTimeZone(new Date(),tz);
+    const birth = toTimeZone(b,tz);
+    const r = diffDetailed(birth,now);
+    if(!r){summaryEl.textContent='วันเวลาอยู่ในอนาคต';return}
+
+    yearsEl.textContent = r.y;
+    monthsEl.textContent = r.mo;
+    daysEl.textContent = r.d;
+    hoursEl.textContent = r.h;
+    minutesEl.textContent = r.mi;
+    secondsEl.textContent = r.s;
+    millisecondsEl.textContent = r.ms;
+  }
+
+  startTickBtn.onclick = ()=>{
+    if(ticker) return;
+    function tick(){
+      update();
+      ticker = requestAnimationFrame(tick);
+    }
+    tick();
+    startTickBtn.disabled = true;
+    startTickBtn.textContent = 'กำลังอัปเดตสด';
+  };
+
+  resetBtn.onclick = ()=>{
+    cancelAnimationFrame(ticker);
+    ticker = null;
+    [yearsEl,monthsEl,daysEl,hoursEl,minutesEl,secondsEl,millisecondsEl]
+      .forEach(el=>el.textContent='—');
+    summaryEl.textContent='รีเซ็ตแล้ว';
+    startTickBtn.disabled=false;
+    startTickBtn.textContent='เริ่มอัปเดตสด';
+    birthInput.value='';
+    tzSelect.value='local';
+  };
+
+  window.onload = ()=>{
+    const n = new Date();
+    n.setFullYear(n.getFullYear()-20);
+    birthInput.value = n.toISOString().slice(0,16);
+  };
+</script>
+</body>
+</html>
